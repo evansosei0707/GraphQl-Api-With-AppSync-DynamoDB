@@ -1,0 +1,36 @@
+#set($update = {})
+#if($ctx.args.title)
+  #set($update.title = $util.dynamodb.toDynamoDBJson($ctx.args.title))
+#end
+#if($ctx.args.completed != $null)
+  #set($update.completed = $util.dynamodb.toDynamoDBJson($ctx.args.completed))
+#end
+
+{
+  "version": "2017-02-28",
+  "operation": "UpdateItem",
+  "key": {
+    "id": $util.dynamodb.toDynamoDBJson($ctx.args.id)
+  },
+  "update": {
+    "expression": "SET #title = :title, #completed = :completed",
+    "expressionNames": {
+      #if($ctx.args.title)
+        "#title": "title"
+      #end
+      #if($ctx.args.completed != $null)
+        #if($ctx.args.title),#end
+        "#completed": "completed"
+      #end
+    },
+    "expressionValues": {
+      #if($ctx.args.title)
+        ":title": $util.dynamodb.toDynamoDBJson($ctx.args.title)
+      #end
+      #if($ctx.args.completed != $null)
+        #if($ctx.args.title),#end
+        ":completed": $util.dynamodb.toDynamoDBJson($ctx.args.completed)
+      #end
+    }
+  }
+}
